@@ -6,7 +6,7 @@ A study and a dashboard for one mechanical rule on the WisdomTree 3x short Brent
 
 **Research and backtest only. No orders are placed. Nothing here is investment advice or a recommendation to trade.**
 
-Open `site/index.html` in a browser. It is one self-contained file with no external requests. The page starts with a plain-language summary; the full statistics are folded under "All details and tests".
+Open `docs/index.html` in a browser. It is one self-contained file with no external requests. The page starts with a plain-language summary; the full statistics are folded under "All details and tests".
 
 ## What the study found
 
@@ -44,12 +44,15 @@ Data: 27,049 hourly Brent candles, 2021-12-01 to 2026-12-03 (1291 sessions), fro
 | `s1.py` | The rule, the product model and the backtest (original script; the exit-time setting, which was ignored, is fixed) |
 | `update_data.py` | Appends the newest hourly candles from the public feed, after checking them against the stored ones |
 | `research/study.py` | Runs every test and writes `research/results.json` |
-| `build_dashboard.py` | Writes `site/index.html` from the results; holds the dated event list with its sources |
+| `build_dashboard.py` | Writes `docs/index.html` from the results; holds the dated event list with its sources |
+| `live_check.py` | Morning check on current prices from a second source (Yahoo BZ=F), with a guard against contract-switch glitches; writes `research/live.json` |
+| `notify.py` | Sends the alert when a confirmed signal appears (GitHub issue, and e-mail if mail settings exist) |
 | `data/brent_1h.csv` | Hourly candles, UTC |
 
 ## Update
 
 ```
+python live_check.py
 python update_data.py
 python research/study.py
 python build_dashboard.py

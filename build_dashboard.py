@@ -1,10 +1,11 @@
-"""Builds site/index.html from research/results.json. One self-contained file: no external scripts, fonts or requests.
+"""Builds docs/index.html from research/results.json. One self-contained file: no external scripts, fonts or requests.
 Every figure on the page is read from results.json; the event list below carries its own sources."""
 import json, datetime
 from pathlib import Path
 import pandas as pd
 ROOT = Path(__file__).resolve().parent
 R = json.load(open(ROOT / "research" / "results.json"))
+LIVE = json.load(open(ROOT / "research" / "live.json")) if (ROOT / "research" / "live.json").exists() else {}
 BUILT = datetime.datetime.now().strftime("%d %b %Y %H:%M")
 
 # ------------------------------------------------------------------ upcoming events (dated, sourced; checked 07 Dec 2026)
@@ -41,7 +42,7 @@ while len(sessions) < 10:
     alt = cross[("high or extreme" if reg_key.startswith("calm") else "calm or raised", "Monday (weekend gap)" if d.dayofweek == 0 else "Tuesday to Friday")]
     sessions.append(dict(date=str(d.date()), dow=d.strftime("%a"), p=cell["rate"], ci=cell["ci"], n=cell["days"], k=cell["signals"], p_alt=alt["rate"],
                          wd=wk[d.strftime("%a")]["rate"], events=[dict(t=t, src=SRC[s][0] if s else None, url=SRC[s][1] if s else None, note=n) for t, s, n in EVENTS.get(str(d.date()), [])]))
-PAGE = dict(R=R, built=BUILT, sessions=sessions, regime_key=reg_key, standing=[dict(t=t, src=SRC[s][0] if s else None, url=SRC[s][1] if s else None, note=n) for t, s, n in STANDING])
+PAGE = dict(R=R, live=LIVE, built=BUILT, sessions=sessions, regime_key=reg_key, standing=[dict(t=t, src=SRC[s][0] if s else None, url=SRC[s][1] if s else None, note=n) for t, s, n in STANDING])
 
 HTML = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -127,16 +128,21 @@ function axY(c,lo,hi,step,fmt,lab){const y=v=>c.y0-(v-lo)/(hi-lo)*(c.y0-c.y1);fo
 const dd=s=>{const[y,m,d]=s.split("-");return d+"."+m+"."+y};
 
 /* ---------- top line */
-$("top").innerHTML=`<b>BRENT S1</b><span>PRICES TO <i>${dd(N.last_day)}</i></span><span>BRENT <i>${f(N.last_close)}</i></span><span>RESEARCH, NOT INVESTMENT ADVICE</span>`;
+const LV=P.live&&P.live.ok?P.live:null;$("top").innerHTML=`<b>BRENT S1</b><span>${LV?"CHECKED":"PRICES TO"} <i>${LV?LV.checked+" BERLIN":dd(N.last_day)}</i></span><span>BRENT <i>${f(LV?LV.last_price:N.last_close)}</i></span><span>RESEARCH, NOT INVESTMENT ADVICE</span>`;
 
 /* ---------- plain summary */
 const stale=(Date.now()-new Date(N.last_day+"T17:00:00"))/864e5;
 const oneIn=p=>Math.round(1/p),hiReg=R.rate.by_regime[3],fired=N.last_gap>=5,evs=P.sessions.filter(s=>s.events.length||s.dow=="Mon");
 const wd={Mon:"Monday",Tue:"Tuesday",Wed:"Wednesday",Thu:"Thursday",Fri:"Friday"},dm=s=>{const[y,m,d]=s.split("-");return +d+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m-1]};
-$("simple").innerHTML=`<div class="hero"><div class="tag">BRENT OIL, MORNING CHECK</div><h1>${fired?"Signal this morning":"No signal"}</h1>
+const L=P.live||{},useLive=L.ok&&L.session&&L.session>=N.last_day&&L.gap_pct!=null,headline=useLive?(L.status=="signal"?"Signal this morning":L.status=="unconfirmed"?"No confirmed signal":"No signal"):(fired?"Signal this morning":"No signal");
+$("simple").innerHTML=`<div class="hero"><div class="tag">BRENT OIL, MORNING CHECK <span id="clock" style="color:var(--tx2);margin-left:14px"></span></div><h1>${headline}</h1>
 <p>The rule is simple: <b>if oil jumps 5 % or more overnight, bet on it falling back during the day</b> (in at 09:00, out at 17:00).</p>
-<p>At the last check on ${dm(N.last_day)}, oil had moved <b>${sg(N.last_gap)} %</b> overnight. For a signal at the next check, Brent would have to stand at <b>${f(N.trigger_px)} dollars or higher</b> at 09:00 (it was ${f(N.ref_1700_px)} at 17:00).</p>
-${stale>1.5?`<div class="old">These prices are ${Math.floor(stale)} days old. The price source did not deliver the newest days when this page was built.</div>`:""}</div>
+${useLive?`<p>Check for ${wd[new Date(L.session+"T12:00").toLocaleDateString("en",{weekday:"short"})]||""} ${dm(L.session)}: oil moved <b>${sg(L.best_gap_pct)} %</b> overnight${L.status=="signal"?", which reaches the 5 % threshold":", below the 5 % threshold"}. Brent stood at ${f(L.open_0900)} dollars at 09:00 and is at ${f(L.last_price)} now.</p>
+${L.ref_unstable?`<div class="old">Careful with this reading: the price source jumped ${f(L.ref_candle_range_pct,1)} % inside the 17:00 hour of the previous session, which looks like a switch between futures contracts, not a real move. Measured from before that jump the gap would read ${sg(L.gap_pct)} %; measured from after it, ${sg(L.gap_from_ref_close_pct)} %. Only the second is used, and a signal counts only when both agree.</div>`:""}
+${L.trigger_px?`<p>For a signal at the next check, Brent would have to stand at about <b>${f(L.trigger_px)} dollars or higher</b> at 09:00 (it was ${f(L.ref_px)} at 17:00 on ${dm(L.ref_date)}).</p>`:""}
+<p style="font-size:14px;color:var(--tx2)">Checked ${L.checked} German time. Current prices: ${L.source}. The five-year study below uses a different source that ends on ${dm(N.last_day)}.</p>`
+:`<p>At the last check on ${dm(N.last_day)}, oil had moved <b>${sg(N.last_gap)} %</b> overnight. For a signal at the next check, Brent would have to stand at <b>${f(N.trigger_px)} dollars or higher</b> at 09:00 (it was ${f(N.ref_1700_px)} at 17:00).</p>
+${stale>1.5?`<div class="old">These prices are ${Math.floor(stale)} days old. The price source did not deliver the newest days when this page was built.</div>`:""}`}</div>
 <div class="cards">
 <div class="card"><h3>How often does a signal come?</h3><div class="n">1 in ${oneIn(N.rate_regime)}<small>mornings</small></div><p>That is the rate in a market as quiet as now. In the most nervous weeks it was <b>1 in ${oneIn(hiReg.rate)}</b>. Over five years it fired <b>${R.rate.n} times</b>.</p></div>
 <div class="card"><h3>When it fired, how often did it work?</h3><div class="n">${C.trade_win} of ${C.trade_n}<small>trades</small></div><p>With so few trades the true rate could be anywhere between <b>${Math.round(C.trade_ci[0]*10)} and ${Math.round(C.trade_ci[1]*10)} wins out of 10</b>. Nobody can narrow that down yet.</p></div>
@@ -292,8 +298,9 @@ $("method").innerHTML=`<h2>Method and sources</h2><div class="verdict"><div><ul>
 <li><b>Regime:</b> mean absolute overnight gap of the previous 10 sessions, known the evening before; cut at the 50th, 80th and 95th percentile of the sample.</li>
 <li><b>Not tested:</b> real product quotes, fills at 09:00, effects of dated Fed or OPEC+ meetings, holiday sessions.</li>
 <li><b>Reproduce:</b> <span style="font-family:var(--mono)">python update_data.py; python research/study.py; python build_dashboard.py</span></li></ul></div></div>`;
+(function(){const el=$("clock");if(!el)return;const tick=()=>{const now=new Date(),b=new Date(now.toLocaleString("en-US",{timeZone:"Europe/Berlin"}));let n=new Date(b);n.setHours(9,0,0,0);if(b>=n)n.setDate(n.getDate()+1);while(n.getDay()==0||n.getDay()==6)n.setDate(n.getDate()+1);const s=Math.max(0,Math.floor((n-b)/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;el.textContent=b.toLocaleTimeString("de-DE")+" BERLIN  |  NEXT CHECK IN "+h+"h "+String(m).padStart(2,"0")+"m "+String(x).padStart(2,"0")+"s"};tick();setInterval(tick,1000);if(location.protocol.startsWith("http"))setInterval(()=>fetch(location.href,{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/"built":"([^"]+)"/);if(m&&m[1]!=P.built)location.reload()}).catch(()=>{}),60000)})();
 $("foot").innerHTML=`Built ${P.built}. Research and backtest only: no orders are placed, nothing here is investment advice or a recommendation to trade, and past results do not predict future ones. Leveraged products can lose most of their value within a day.`;
 </script></body></html>"""
-(ROOT / "site").mkdir(exist_ok=True)
-(ROOT / "site" / "index.html").write_text(HTML.replace("__DATA__", json.dumps(PAGE, separators=(",", ":"))), encoding="utf-8")
-print("site/index.html", round((ROOT / "site" / "index.html").stat().st_size / 1024), "KB,", len(sessions), "sessions from", sessions[0]["date"])
+(ROOT / "docs").mkdir(exist_ok=True)
+(ROOT / "docs" / "index.html").write_text(HTML.replace("__DATA__", json.dumps(PAGE, separators=(",", ":"))), encoding="utf-8")
+print("docs/index.html", round((ROOT / "docs" / "index.html").stat().st_size / 1024), "KB,", len(sessions), "sessions from", sessions[0]["date"])
