@@ -6,7 +6,7 @@ A study and a dashboard for one mechanical rule on the WisdomTree 3x short Brent
 
 **Research and backtest only. No orders are placed. Nothing here is investment advice or a recommendation to trade.**
 
-Open `site/index.html` in a browser. It is one self-contained file with no external requests.
+Open `site/index.html` in a browser. It is one self-contained file with no external requests. The page starts with a plain-language summary; the full statistics are folded under "All details and tests".
 
 ## What the study found
 

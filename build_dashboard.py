@@ -72,20 +72,39 @@ td.l,th.l{text-align:left}td.wrap{white-space:normal;font:12.5px/1.45 var(--sans
 #tip{position:fixed;pointer-events:none;background:#111;border:1px solid var(--rule2);padding:6px 9px;font-size:11.5px;line-height:1.5;color:var(--tx);z-index:9;display:none;max-width:280px;white-space:pre-line}
 .verdict{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.verdict h3{font:600 12px var(--mono);margin:0 0 6px;color:var(--tx)}.verdict ul{margin:0;padding-left:16px;font:13.5px/1.55 var(--sans);color:#c9c9c9}.verdict li{margin-bottom:5px}
 .bar{height:8px;background:#1b1b1b;position:relative;margin-top:6px}.bar span{position:absolute;left:0;top:0;bottom:0;background:var(--s1)}.bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--amb)}
+#simple,#simple2,.sp{max-width:980px;margin:0 auto}
+.hero{padding:34px 0 26px;border-bottom:1px solid var(--rule)}.hero .tag{font:600 12px var(--mono);color:var(--amb);letter-spacing:.07em}
+.hero h1{font:600 46px/1.05 var(--sans);margin:10px 0 12px;letter-spacing:-.02em}.hero p{font:18px/1.5 var(--sans);color:#d2d2d2;max-width:60ch;margin:0 0 8px}.hero p b{color:#fff}
+.hero .old{font:14px/1.5 var(--sans);color:var(--warn);margin-top:12px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);border-left:1px solid var(--rule);margin:26px auto 0}.card{border:1px solid var(--rule);border-left:0;padding:18px 18px 20px}
+.card h3{font:600 15px/1.3 var(--sans);color:#fff;margin:0 0 12px}.card .n{font:600 40px/1 var(--sans);letter-spacing:-.02em}.card .n small{font:400 15px var(--sans);color:var(--tx2);margin-left:6px}
+.card p{font:15px/1.5 var(--sans);color:#bdbdbd;margin:10px 0 0}.card p b{color:#fff}
+.sec{padding:30px 0 6px}.sec h2,.sp h2{font:600 24px/1.2 var(--sans);color:#fff;margin:0 0 6px;letter-spacing:-.01em;text-transform:none;display:block}.sp h2 em{display:none}
+.sec .lead,.sp .lead{font:16px/1.55 var(--sans);color:#c4c4c4;max-width:66ch;margin:0 0 14px}.sp{padding:30px 0 6px}.sp .note{font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 36px}.two h3{font:600 15px var(--sans);margin:0 0 8px}.two ul{margin:0;padding-left:18px;font:16px/1.5 var(--sans);color:#cfcfcf}.two li{margin-bottom:8px}
+.good h3{color:var(--good)}.bad h3{color:var(--crit)}
+.verd{display:inline-block;font:600 13px var(--mono);letter-spacing:.06em;color:var(--warn);border:1px solid var(--warn);padding:3px 10px;margin-bottom:10px}
+.plain{width:100%;font:15px/1.4 var(--sans)}.plain th{font:400 13px var(--sans)}.plain td,.plain th{padding:8px 10px}.plain td:first-child,.plain th:first-child{padding-left:0}.plain td.l{white-space:normal}
+.win{color:var(--good)}.loss{color:var(--crit)}.gl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font:15px/1.5 var(--sans);color:#c4c4c4;margin:0}.gl dt{color:#fff;font-weight:600}.gl dd{margin:0}
+details#expert{margin-top:40px;border-top:1px solid var(--rule2)}details#expert>summary{cursor:pointer;padding:16px 0;font:600 15px var(--sans);color:var(--amb)}details#expert>summary:hover{color:#fff}
+@media(max-width:800px){.cards,.two{grid-template-columns:1fr}.card{border-left:1px solid var(--rule);border-top:0}.card:first-child{border-top:1px solid var(--rule)}.hero h1{font-size:34px}.cards{border-left:0}}
 footer{margin-top:22px;color:var(--tx3);font:12px/1.6 var(--sans);max-width:110ch}
 @media(max-width:1100px){.p,.p.w4,.p.w8,.p.w5,.p.w7,.p.w3{grid-column:span 12}.verdict{grid-template-columns:1fr}.top{position:static}}
 </style></head><body>
 <div class="top" id="top"></div>
 <div class="wrap">
+<div id="simple"></div>
+<section class="sp" id="timeline"></section>
+<section class="sp" id="buckets"></section>
+<div id="simple2"></div>
+<details id="expert"><summary>All details and tests, for readers who want the statistics</summary>
 <div class="grid">
  <section class="p w5" id="monitor"></section>
  <section class="p w7" id="prob"></section>
  <section class="p w12" id="verdict"></section>
  <section class="p w7" id="calendar"></section>
  <section class="p w5" id="standing"></section>
- <section class="p w12" id="timeline"></section>
- <section class="p w6" id="buckets"></section>
- <section class="p w6" id="path"></section>
+ <section class="p w12" id="path"></section>
  <section class="p w7" id="ledger"></section>
  <section class="p w5" id="scatter"></section>
  <section class="p w4" id="thr"></section>
@@ -94,7 +113,7 @@ footer{margin-top:22px;color:var(--tx3);font:12px/1.6 var(--sans);max-width:110c
  <section class="p w6" id="oos"></section>
  <section class="p w6" id="rates"></section>
  <section class="p w12" id="method"></section>
-</div>
+</div></details>
 <footer id="foot"></footer>
 </div><div id="tip"></div>
 <script>
@@ -108,10 +127,44 @@ function axY(c,lo,hi,step,fmt,lab){const y=v=>c.y0-(v-lo)/(hi-lo)*(c.y0-c.y1);fo
 const dd=s=>{const[y,m,d]=s.split("-");return d+"."+m+"."+y};
 
 /* ---------- top line */
-$("top").innerHTML=`<b>BRENT S1</b><span>OVERNIGHT SPIKE FADE, 3X SHORT ETC XS3306517098</span><span>DATA TO <i>${N.last_candle} Berlin</i></span><span>BRENT <i>${f(N.last_close)}</i></span><span>LAST GAP <i>${sg(N.last_gap)} %</i></span><span>REGIME <i>${N.regime}</i></span><span>RESEARCH, NOT INVESTMENT ADVICE</span>`;
+$("top").innerHTML=`<b>BRENT S1</b><span>PRICES TO <i>${dd(N.last_day)}</i></span><span>BRENT <i>${f(N.last_close)}</i></span><span>RESEARCH, NOT INVESTMENT ADVICE</span>`;
+
+/* ---------- plain summary */
+const stale=(Date.now()-new Date(N.last_day+"T17:00:00"))/864e5;
+const oneIn=p=>Math.round(1/p),hiReg=R.rate.by_regime[3],fired=N.last_gap>=5,evs=P.sessions.filter(s=>s.events.length||s.dow=="Mon");
+const wd={Mon:"Monday",Tue:"Tuesday",Wed:"Wednesday",Thu:"Thursday",Fri:"Friday"},dm=s=>{const[y,m,d]=s.split("-");return +d+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m-1]};
+$("simple").innerHTML=`<div class="hero"><div class="tag">BRENT OIL, MORNING CHECK</div><h1>${fired?"Signal this morning":"No signal"}</h1>
+<p>The rule is simple: <b>if oil jumps 5 % or more overnight, bet on it falling back during the day</b> (in at 09:00, out at 17:00).</p>
+<p>At the last check on ${dm(N.last_day)}, oil had moved <b>${sg(N.last_gap)} %</b> overnight. For a signal at the next check, Brent would have to stand at <b>${f(N.trigger_px)} dollars or higher</b> at 09:00 (it was ${f(N.ref_1700_px)} at 17:00).</p>
+${stale>1.5?`<div class="old">These prices are ${Math.floor(stale)} days old. The price source did not deliver the newest days when this page was built.</div>`:""}</div>
+<div class="cards">
+<div class="card"><h3>How often does a signal come?</h3><div class="n">1 in ${oneIn(N.rate_regime)}<small>mornings</small></div><p>That is the rate in a market as quiet as now. In the most nervous weeks it was <b>1 in ${oneIn(hiReg.rate)}</b>. Over five years it fired <b>${R.rate.n} times</b>.</p></div>
+<div class="card"><h3>When it fired, how often did it work?</h3><div class="n">${C.trade_win} of ${C.trade_n}<small>trades</small></div><p>With so few trades the true rate could be anywhere between <b>${Math.round(C.trade_ci[0]*10)} and ${Math.round(C.trade_ci[1]*10)} wins out of 10</b>. Nobody can narrow that down yet.</p></div>
+<div class="card"><h3>What did a trade bring on average?</h3><div class="n">${sg(S.mean_net,1)} %</div><p>After costs, on the money in the trade. Worst trade <b>${sg(S.worst,1)} %</b>, best <b>${sg(S.best,1)} %</b>. These are calculated, not real fills.</p></div></div>
+<div class="sec"><div class="verd">PROMISING, NOT PROVEN</div><h2>Can it be trusted?</h2><p class="lead">The pattern is there and it is not just luck. But it rests on very few cases, so treat it as something to watch, not something to rely on.</p>
+<div class="two"><div class="good"><h3>What speaks for it</h3><ul>
+<li>After a jump of 5 % or more, oil fell back on <b>${C.brent_down} of ${C.brent_n}</b> days, by ${f(-C.brent_mean,1)} % on average.</li>
+<li>Picking days at random almost never gave a result this good (fewer than 1 try in 5,000).</li>
+<li>It still works if the three best trades are left out, and in both halves of the five years.</li></ul></div>
+<div class="bad"><h3>What speaks against it</h3><ul>
+<li><b>Only ${S.trades} trades</b>, most of them in two oil crises (March 2022 and 2026). In normal years it almost never fires.</li>
+<li>It only works above exactly 5 %. Jumps of 3 to 5 % showed <b>no</b> fall-back, which is a warning sign.</li>
+<li>Nearly all the gain came in the last two hours before 17:00. Leaving earlier brought almost nothing.</li>
+<li>The results are calculated from the oil price. The real product can behave differently.</li></ul></div></div></div>`;
+$("simple2").innerHTML=`<div class="sec"><h2>What is coming up</h2><p class="lead">A signal needs a sudden jump in the oil price. The calendar matters less than how nervous the market is, but these are the dates to know.</p>
+<table class="plain"><tr><th class="l">When</th><th class="l">What</th><th>Chance of a signal that morning</th></tr>
+${evs.map(s=>`<tr><td class="l">${wd[s.dow]}, ${dm(s.date)}</td><td class="l">${s.events.length?s.events.map(e=>e.t.replace(", 16:30 Berlin"," at 16:30")).join("; "):"Monday open: two days of weekend news hit the price at once"}</td><td>about 1 in ${oneIn(s.p)}</td></tr>`).join("")}
+<tr><td class="l">Any day</td><td class="l">Attacks on tankers or oil sites in the Gulf. Cannot be planned for, and this is what caused the 2026 signals.</td><td class="dim">not predictable</td></tr>
+<tr><td class="l">Late January</td><td class="l">Next OPEC+ committee meeting. No oil-cartel decision is due before then.</td><td class="dim">none before</td></tr></table></div>
+<div class="sec"><h2>Every time it fired</h2><p class="lead">All ${S.signals} signals since December 2021. Two were skipped by the safety rules.</p>
+<div class="scroll"><table class="plain"><tr><th class="l">Date</th><th>Overnight jump</th><th>Result of the trade</th><th class="l">Outcome</th></tr>
+${S.trades_list.map(t=>`<tr><td class="l">${dm(t.date)} ${t.date.slice(0,4)}</td><td>${sg(t.gap,1)} %</td><td class="${t.net>0?"win":t.net<0?"loss":""}">${t.net==null?"":sg(t.net,1)+" %"}</td><td class="l ${t.net==null?"dim":t.net>0?"win":"loss"}">${t.net==null?(t.status=="cooldown_skip"?"skipped: too soon after the last trade":"skipped: the jump was too violent"):t.net>0?"win":"loss"}</td></tr>`).join("")}</table></div></div>
+<div class="sec"><h2>Words used here</h2><dl class="gl"><dt>Brent</dt><dd>The main European oil price, in dollars per barrel.</dd><dt>Overnight jump</dt><dd>How much the price changed between 17:00 one day and 09:00 the next trading day (German time).</dd>
+<dt>3x short product</dt><dd>An exchange-traded product that gains about 3 % when oil falls 1 % in a day, and loses about 3 % when oil rises 1 %. It can lose most of its value in a single day.</dd>
+<dt>Calculated result</dt><dd>What the trade would have made according to a model of the product, including typical costs. No real trades were made.</dd></dl></div>`;
 
 /* ---------- monitor */
-const dist=N.last_gap-5,stale=(Date.now()-new Date(N.last_day+"T17:00:00"))/864e5;
+
 $("monitor").innerHTML=`<h2>Signal monitor <em>as of the last stored session, ${dd(N.last_day)}</em></h2>
 <div class="big ${N.last_gap>=5?"pos":""}">${N.last_gap>=5?"SIGNAL":"NO SIGNAL"}<small>overnight gap ${sg(N.last_gap)} %, threshold +5.00 %</small></div>
 <div class="bar" title="gap against threshold"><span style="width:${Math.max(0,Math.min(100,N.last_gap/8*100))}%"></span><u style="left:${5/8*100}%"></u></div>
@@ -166,22 +219,22 @@ ${P.sessions.map(s=>`<tr class="${s.dow=="Mon"?"hl":""}"><td class="l">${s.dow} 
 $("standing").innerHTML=`<h2>Unscheduled and background <em>checked 7 Dec 2026</em></h2><table>${P.standing.map(e=>`<tr><td class="wrap l" style="padding:7px 0"><b style="color:#fff;font-weight:600">${e.t}.</b> ${e.note}${e.url?` <a href="${e.url}" rel="noopener">${e.src}</a>`:""}</td></tr>`).join("")}</table>`;
 
 /* ---------- timeline: Brent with signal mornings */
-(function(){const el=$("timeline");el.innerHTML=`<h2>Brent, ${R.data.first.slice(0,4)} to ${R.data.last.slice(0,4)}, with every signal morning <em>daily close, USD per barrel</em></h2><div class="leg"><span><i style="background:var(--neu)"></i>Brent daily close</span><span><i style="background:var(--s1);height:9px;width:9px;border-radius:50%"></i>traded signal</span><span><i style="background:none;border:2px solid var(--s2);height:9px;width:9px;border-radius:50%"></i>skipped (cooldown or restrike)</span></div>`;
-const d=R.price_daily,c=chart(el,1400,250,{l:44,r:14,t:16,b:24}),t0=+new Date(d[0][0]),t1=+new Date(d[d.length-1][0]),x=s=>c.x0+(+new Date(s)-t0)/(t1-t0)*(c.x1-c.x0),lo=40,hi=140,y=axY(c,lo,hi,20,v=>v.toFixed(0));
+(function(){const el=$("timeline");el.innerHTML=`<h2>Five years of oil, and when the rule fired</h2><p class="lead">The line is the Brent price in dollars. Each dot is a signal. They bunch together in the two crises.</p><div class="leg"><span><i style="background:var(--neu)"></i>Brent price</span><span><i style="background:var(--s1);height:9px;width:9px;border-radius:50%"></i>signal that was traded</span><span><i style="background:none;border:2px solid var(--s2);height:9px;width:9px;border-radius:50%"></i>signal that was skipped</span></div>`;
+const d=R.price_daily,c=chart(el,1000,270,{l:40,r:12,t:16,b:24}),t0=+new Date(d[0][0]),t1=+new Date(d[d.length-1][0]),x=s=>c.x0+(+new Date(s)-t0)/(t1-t0)*(c.x1-c.x0),lo=40,hi=140,y=axY(c,lo,hi,20,v=>v.toFixed(0));
 for(let yr=2022;yr<=2026;yr++){const xx=x(yr+"-01-01");E("line",{x1:xx,x2:xx,y1:c.y0,y2:c.y0+4,stroke:"#555"},c.s);E("text",{x:xx+3,y:c.y0+15},c.s,yr)}
 E("path",{d:d.map((p,i)=>(i?"L":"M")+x(p[0]).toFixed(1)+" "+y(Math.max(lo,Math.min(hi,p[1]))).toFixed(1)).join(""),fill:"none",stroke:"var(--neu)","stroke-width":1.2},c.s);
 const px=Object.fromEntries(d);S.trades_list.forEach(t=>{const yy=y(px[t.date]||px[d.filter(p=>p[0]<=t.date).pop()[0]]),xx=x(t.date),tr=t.status=="closed";E("line",{x1:xx,x2:xx,y1:yy,y2:c.y1,stroke:"#2a2a2a"},c.s);const m=E("circle",{cx:xx,cy:yy,r:5,fill:tr?"var(--s1)":"#000",stroke:tr?"#000":"var(--s2)","stroke-width":2},c.s);const h=E("circle",{cx:xx,cy:yy,r:13,fill:"transparent"},c.s);T(h,`${dd(t.date)}  ${t.status.replace("_"," ")}\nOvernight gap ${sg(t.gap)} %${t.net!=null?`\nProduct return ${sg(t.net)} %  (${sg(t.r,2)} R)`:""}`)});})();
 
 /* ---------- buckets */
-(function(){const el=$("buckets");el.innerHTML=`<h2>Does a bigger overnight move mean a bigger reversal? <em>mean Brent move 09:00 to 17:00, %</em></h2><div class="leg"><span><i style="background:var(--s2);height:9px"></i>the rule's bucket</span><span><i style="background:var(--neu);height:9px"></i>other gaps</span><span><i style="background:#ddd;width:2px;height:11px"></i>95 % interval of the mean</span></div>`;
+(function(){const el=$("buckets");el.innerHTML=`<h2>Only the biggest jumps fall back</h2><p class="lead">Each bar shows how oil moved on average during the day, grouped by how much it had moved overnight. Only jumps of 5 % or more (orange) were followed by a clear fall. The thin white lines show how uncertain each average is.</p><div class="leg"><span><i style="background:var(--s2);height:9px"></i>jumps of 5 % or more</span><span><i style="background:var(--neu);height:9px"></i>all other days</span><span><i style="background:#ddd;width:2px;height:11px"></i>how uncertain the average is</span></div>`;
 const B=R.buckets,c=chart(el,700,300,{l:40,r:10,t:18,b:46}),lo=-4.5,hi=2,y=axY(c,lo,hi,1,v=>sg(v,0)),w=(c.x1-c.x0)/B.length;
 B.forEach((b,i)=>{const xx=c.x0+i*w+w*.18,bw=w*.64,y0=y(0),yv=y(b.mean),foc=b.bucket==">= 5";E("rect",{x:xx,y:Math.min(y0,yv),width:bw,height:Math.max(1,Math.abs(yv-y0)),fill:foc?"var(--s2)":"var(--neu)"},c.s);
 if(b.ci[0]!=null){E("line",{x1:xx+bw/2,x2:xx+bw/2,y1:y(b.ci[0]),y2:y(b.ci[1]),stroke:"#ddd","stroke-width":1.5},c.s);[b.ci[0],b.ci[1]].forEach(v=>E("line",{x1:xx+bw/2-4,x2:xx+bw/2+4,y1:y(v),y2:y(v),stroke:"#ddd","stroke-width":1.5},c.s))}
-E("text",{x:xx+bw/2,y:c.y0+14,"text-anchor":"middle"},c.s,b.bucket);E("text",{x:xx+bw/2,y:c.y0+28,"text-anchor":"middle",style:"fill:#6d6d6d"},c.s,"n "+b.n);
+E("text",{x:xx+bw/2,y:c.y0+14,"text-anchor":"middle"},c.s,b.bucket);E("text",{x:xx+bw/2,y:c.y0+28,"text-anchor":"middle",style:"fill:#6d6d6d"},c.s,b.n+" days");
 if(foc)E("text",{x:xx+bw/2,y:yv+14,"text-anchor":"middle",style:"fill:#fff"},c.s,sg(b.mean));
 T(E("rect",{x:c.x0+i*w,y:c.y1,width:w,height:c.y0-c.y1,fill:"transparent"},c.s),`Overnight gap ${b.bucket} %\n${b.n} mornings\nMean ${sg(b.mean)} %  (${cin(b.ci)})\nMedian ${sg(b.median)} %\nBrent lower at 17:00: ${pc(b.share_down)}`)});
-E("text",{x:c.x0,y:c.H-4},c.s,"overnight gap, 17:00 previous session to 09:00, %");
-el.insertAdjacentHTML("beforeend",`<p class="note">Only the last bucket stands apart. The neighbouring bucket of 3 to 5 % points the other way, so there is no gradual build-up towards the threshold.</p>`)})();
+E("text",{x:c.x0,y:c.H-4},c.s,"overnight move in %, with the number of days in each group");
+el.insertAdjacentHTML("beforeend",`<p class="note">The bar next to it (jumps of 3 to 5 %) points slightly up, not down. A real effect would normally grow step by step, so this sharp edge is a reason for caution.</p>`)})();
 
 /* ---------- path */
 (function(){const el=$("path");el.innerHTML=`<h2>Brent after 09:00 on the ${R.path.each.length} traded signal days <em>% against the 09:00 price</em></h2><div class="leg"><span><i style="background:var(--s1)"></i>mean of signal days</span><span><i style="background:#1d3552;height:9px"></i>middle half of signal days</span><span><i style="background:var(--neu)"></i>mean of all ${R.days} days</span></div>`;
